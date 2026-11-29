@@ -45,13 +45,8 @@ export function ReviewsGallery({ reviews }: { reviews: Review[] }) {
               ) : (
                 <video src={`${r.video}#t=0.6`} preload="metadata" muted playsInline className="absolute inset-0 size-full object-cover transition duration-700 group-hover:scale-105" />
               )}
-              <span className="absolute inset-0 bg-gradient-to-t from-brand-deep/90 via-transparent to-brand-deep/20" />
               <span className="absolute left-1/2 top-1/2 grid size-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-gold-grad text-brand-deep shadow-xl transition-transform duration-300 group-hover:scale-110">
                 <Play className="ml-0.5 size-6 fill-current" />
-              </span>
-              <span className="absolute inset-x-0 bottom-0 p-4 text-white">
-                <span className="block font-display text-lg leading-tight">{r.name || r.title}</span>
-                {r.name && <span className="mt-0.5 block text-xs text-white/70">{r.title}</span>}
               </span>
             </button>
           </li>

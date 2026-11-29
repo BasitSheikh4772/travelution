@@ -15,7 +15,7 @@ export async function SiteJsonLd() {
           "@id": `${SITE_URL}/#organization`,
           name: s.name || SITE_NAME,
           url: SITE_URL,
-          logo: abs("/logo.png"),
+          logo: abs(s.logo || "/logo.png"),
           image: abs(c["seo.ogImage"] || c["home.hero.image"]),
           description: c["seo.about"],
           foundingDate: "2016",

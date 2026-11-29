@@ -2,16 +2,9 @@
 
 import { useEffect, useRef } from "react";
 import createGlobe from "cobe";
+import { DEFAULT_GLOBE, type GlobeData } from "@/lib/cms/globe-data";
 
 type LL = [number, number];
-const HUB: { name: string; ll: LL } = { name: "Karachi", ll: [24.86, 67.01] };
-const DESTS: { name: string; ll: LL; period: number; phase: number }[] = [
-  { name: "Dubai", ll: [25.2, 55.27], period: 5.5, phase: 0.0 },
-  { name: "Istanbul", ll: [41.01, 28.97], period: 8, phase: 0.35 },
-  { name: "Baku", ll: [40.41, 49.87], period: 6.5, phase: 0.7 },
-  { name: "Maldives", ll: [4.17, 73.51], period: 7, phase: 0.15 },
-  { name: "Makkah", ll: [21.42, 39.83], period: 7.5, phase: 0.55 },
-];
 
 // ---- same maths cobe uses in its shaders (see cobe/dist), so the overlay lines up exactly ----
 const R0 = 0.8;
@@ -39,7 +32,8 @@ const bezier = (a: V3, ctrl: V3, b: V3, t: number): V3 => {
 };
 
 /** Earth globe (cobe) with animated flights out of Karachi, drawn on an exactly-aligned overlay canvas. */
-export function Globe({ className }: { className?: string }) {
+export function Globe({ className, data = DEFAULT_GLOBE }: { className?: string; data?: GlobeData }) {
+  const dataKey = JSON.stringify(data);
   const glRef = useRef<HTMLCanvasElement>(null);
   const fxRef = useRef<HTMLCanvasElement>(null);
 
@@ -74,11 +68,14 @@ export function Globe({ className }: { className?: string }) {
       markerElevation: ELEV,
     });
 
+    const HUB = { name: data.hub.name, ll: [data.hub.lat, data.hub.lng] as LL };
     const hubV = toVec(HUB.ll);
-    const routes = DESTS.map((d) => {
-      const to = toVec(d.ll);
+    const routes = data.places.map((p, i) => {
+      const to = toVec([p.lat, p.lng]);
       return {
-        ...d,
+        name: p.name,
+        period: 5 + ((i * 1.3) % 4),
+        phase: (i * 0.37) % 1,
         a: hubV.map((x) => x * (R0 + ELEV)) as V3,
         b: to.map((x) => x * (R0 + ELEV)) as V3,
         ctrl: norm([hubV[0] + to[0], hubV[1] + to[1], hubV[2] + to[2]]).map((x) => x * (R0 + ARC_H)) as V3,
@@ -211,7 +208,7 @@ export function Globe({ className }: { className?: string }) {
         ctx.strokeText(name, p.x + 9 * dpr, p.y + 4 * dpr);
         ctx.fillText(name, p.x + 9 * dpr, p.y + 4 * dpr);
       };
-      drawCity(HUB.name, routes[0].a, true);
+      drawCity(HUB.name, hubV.map((x) => x * (R0 + ELEV)) as V3, true);
       routes.forEach((r) => drawCity(r.name, r.b, false));
 
       raf = requestAnimationFrame(frame);
@@ -232,7 +229,8 @@ export function Globe({ className }: { className?: string }) {
       window.removeEventListener("pointermove", onMove);
       globe.destroy();
     };
-  }, []);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dataKey]);
 
   return (
     <div className={`relative ${className ?? ""}`} style={{ aspectRatio: "1" }}>

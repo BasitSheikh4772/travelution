@@ -1,8 +1,10 @@
+import { DEFAULT_GLOBE_JSON } from "./globe-data";
+
 /**
  * Every piece of editable page text. The admin "Page content" screen is generated
  * from this list; pages read values via getContent() and fall back to `default`.
  */
-export type ContentField = { key: string; label: string; type?: "text" | "textarea" | "image"; default: string; hint?: string };
+export type ContentField = { key: string; label: string; type?: "text" | "textarea" | "image" | "video" | "hidden"; default: string; hint?: string };
 export type ContentGroup = { id: string; title: string; description?: string; fields: ContentField[] };
 
 const hero = (page: string, eyebrow: string, title: string, body: string): ContentField[] => [
@@ -35,14 +37,34 @@ export const CONTENT_GROUPS: ContentGroup[] = [
       ...stat(3, "19000", "+", "Happy travellers"),
       ...stat(4, "97", "%", "Retention rate"),
       { key: "home.band.words", label: "Scrolling word band", type: "textarea", hint: "One per line", default: "Turkey\nDubai\nMaldives\nAzerbaijan\nPakistan\nUmrah\nHajj 2027\nVisas" },
-      { key: "home.private.titleStart", label: "Private tour — title (plain part)", default: "Design your" },
-      { key: "home.private.titleAccent", label: "Private tour — title (gold part)", default: "private tour." },
-      { key: "home.private.body", label: "Private tour — paragraph", type: "textarea", default: "Planning the perfect trip can feel overwhelming. We handle destinations, transport, hotels and experiences — a fully personalised plan based on your preferences, budget and travel style." },
+      { key: "home.film.eyebrow", label: "Brand film — small label", default: "Official film" },
+      { key: "home.film.titleStart", label: "Brand film — title (plain part)", default: "Travel, the" },
+      { key: "home.film.titleAccent", label: "Brand film — title (gold part)", default: "Travelution way." },
+      { key: "home.film.body", label: "Brand film — paragraph", type: "textarea", default: "A short look at who we are and how we turn a trip into a story worth telling — from the first call to the flight home." },
+      { key: "home.film.video", label: "Brand film — video", type: "video", hint: "Portrait (9:16) MP4 works best. Clear this field to restore the original film.", default: "/media/pages/travelution-official-video.mp4" },
       { key: "home.hajj.titleStart", label: "Hajj banner — title (plain part)", default: "Your Hajj journey" },
       { key: "home.hajj.titleAccent", label: "Hajj banner — title (gold part)", default: "begins here." },
       { key: "home.hajj.body", label: "Hajj banner — paragraph", type: "textarea", default: "Experience a well-organised Hajj with trusted guidance, premium services and complete peace of mind." },
       { key: "home.hajj.button", label: "Hajj banner — button", default: "Start your Hajj journey" },
       { key: "home.hajj.image", label: "Hajj banner image", type: "image", default: "https://images.unsplash.com/photo-1564769625905-50e93615e769?auto=format&fit=crop&w=1400&q=75" },
+    ],
+  },
+  {
+    id: "private",
+    title: "Home — Private tour & globe",
+    description: "The “Design your private tour” section: text, 3 steps, button and the cities shown on the spinning globe.",
+    fields: [
+      { key: "home.private.eyebrow", label: "Small label", default: "Private trip designer" },
+      { key: "home.private.titleStart", label: "Title (plain part)", default: "Design your" },
+      { key: "home.private.titleAccent", label: "Title (gold part)", default: "private tour." },
+      { key: "home.private.body", label: "Paragraph", type: "textarea", default: "Planning the perfect trip can feel overwhelming. We handle destinations, transport, hotels and experiences — a fully personalised plan based on your preferences, budget and travel style." },
+      { key: "home.private.step1", label: "Step 1", default: "Share your budget & style" },
+      { key: "home.private.step2", label: "Step 2", default: "We design the itinerary" },
+      { key: "home.private.step3", label: "Step 3", default: "Confirm and travel stress-free" },
+      { key: "home.private.button", label: "Button text", default: "Design your trip" },
+      { key: "home.private.link", label: "Button link", hint: "e.g. /contact?topic=private-trip or /design-your-trip", default: "/contact?topic=private-trip" },
+      { key: "home.private.caption", label: "Text under the globe", default: "Flights from Karachi · drag to spin" },
+      { key: "home.globe.data", label: "Globe locations", type: "hidden", default: DEFAULT_GLOBE_JSON },
     ],
   },
   { id: "reviews", title: "Reviews page", description: "The videos themselves are managed under “Reviews”.", fields: hero("reviews", "Reviews", "Our clients, in their words.", "Hear from travellers who’ve journeyed with us.") },

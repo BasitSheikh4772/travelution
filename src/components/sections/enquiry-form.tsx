@@ -41,14 +41,14 @@ export function EnquiryForm({
     const data = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
     const details = fields
       .filter((f) => !["name", "email", "phone"].includes(f.name) && data[f.name])
-      .map((f) => `${f.label}: ${data[f.name]}`)
-      .join("\n");
+      .map((f) => ({ label: f.label, value: data[f.name] }));
+    const message = details.map((d) => `${d.label}: ${d.value}`).join("\n");
     setState({ status: "sending" });
     try {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: data.name, email: data.email, phone: data.phone, website: data.website, topic, message: details || topic }),
+        body: JSON.stringify({ name: data.name, email: data.email, phone: data.phone, website: data.website, topic, message: message || topic, details, source: window.location.pathname }),
       });
       const json = (await res.json()) as { ok: boolean; message?: string };
       setState(json.ok ? { status: "sent" } : { status: "error", message: json.message });

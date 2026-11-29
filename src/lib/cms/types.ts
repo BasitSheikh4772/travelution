@@ -79,6 +79,10 @@ export type SiteInfo = {
   email: string;
   address: string;
   mapUrl: string;
+  /** uploaded logo for light backgrounds (falls back to /logo.png) */
+  logo?: string;
+  /** uploaded logo for dark backgrounds, footer, admin & emails (falls back to /logo-light.png) */
+  logoLight?: string;
   socials: SocialLink[];
 };
 
@@ -107,4 +111,8 @@ export type Lead = {
   phone: string;
   message: string;
   read: boolean;
+  /** page the form was sent from, e.g. /hajj-registration-2027 */
+  source?: string;
+  /** every field the visitor filled in, as label/value pairs (Hajj, trip-design … forms) */
+  details?: { label: string; value: string }[];
 };

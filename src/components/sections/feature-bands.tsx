@@ -5,9 +5,11 @@ import { BorderBeam } from "@/components/magicui/border-beam";
 import { ShimmerButton } from "@/components/magicui/shimmer-button";
 import { Marquee } from "@/components/magicui/marquee";
 import { Globe } from "@/components/magicui/globe";
+import { parseGlobe } from "@/lib/cms/globe-data";
 
 export function PrivateTour({ c }: { c: Record<string, string> }) {
-  const steps = ["Share your budget & style", "We design the itinerary", "Confirm and travel stress-free"];
+  const steps = [c["home.private.step1"], c["home.private.step2"], c["home.private.step3"]].filter(Boolean);
+  const globe = parseGlobe(c["home.globe.data"]);
   return (
     <section className="mx-auto max-w-6xl px-6 py-24">
       <BlurFade>
@@ -17,7 +19,7 @@ export function PrivateTour({ c }: { c: Record<string, string> }) {
           <div className="relative grid items-center gap-10 lg:grid-cols-[1.1fr_1fr]">
             <div>
               <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-gold">
-                <Route className="size-4" /> Private trip designer
+                <Route className="size-4" /> {c["home.private.eyebrow"]}
               </p>
               <h2 className="mt-4 font-display text-4xl font-medium leading-[1.05] sm:text-6xl">
                 {c["home.private.titleStart"]} <span className="text-gold-grad">{c["home.private.titleAccent"]}</span>
@@ -36,14 +38,14 @@ export function PrivateTour({ c }: { c: Record<string, string> }) {
                 ))}
               </ol>
               <div className="mt-8">
-                <ShimmerButton href="/contact?topic=private-trip" variant="gold">
-                  Design your trip <ArrowRight className="size-4" />
+                <ShimmerButton href={c["home.private.link"] || "/contact?topic=private-trip"} variant="gold">
+                  {c["home.private.button"]} <ArrowRight className="size-4" />
                 </ShimmerButton>
               </div>
             </div>
             <div className="relative mx-auto w-full max-w-md">
-              <Globe className="relative" />
-              <p className="mt-2 text-center text-xs uppercase tracking-[0.25em] text-white/50">Flights from Karachi · drag to spin</p>
+              <Globe className="relative" data={globe} />
+              <p className="mt-2 text-center text-xs uppercase tracking-[0.25em] text-white/50">{c["home.private.caption"]}</p>
             </div>
           </div>
           <BorderBeam size={300} duration={10} />

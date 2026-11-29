@@ -7,6 +7,7 @@ import { lines } from "@/lib/cms/content-schema";
 import { Hero } from "@/components/sections/hero";
 import { Destinations } from "@/components/sections/destinations";
 import { Packages } from "@/components/sections/packages";
+import { BrandFilm } from "@/components/sections/brand-film";
 import { WhyUs } from "@/components/sections/why-us";
 import { HajjBanner, PrivateTour, WordBand } from "@/components/sections/feature-bands";
 
@@ -20,6 +21,7 @@ export default async function Home() {
       <Hero image={c["home.hero.image"]} c={c} />
       <WordBand words={lines(c["home.band.words"])} />
       <Destinations items={destinations} />
+      <BrandFilm c={c} />
       <PrivateTour c={c} />
       <Packages trips={trips} />
       <WhyUs />

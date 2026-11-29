@@ -9,7 +9,9 @@ export function LoginForm() {
     <main className="grid min-h-dvh place-items-center bg-brand-deep p-6">
       <form action={action} className="w-full max-w-sm space-y-4 rounded-3xl bg-white p-8 shadow-2xl">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-gold-dark">Travelution</p>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/brand/logo" alt="Travelution" className="mb-3 h-14 w-auto max-w-[220px] object-contain object-left" />
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-gold-dark">Admin portal</p>
           <h1 className="mt-1 font-display text-3xl text-brand">Admin sign in</h1>
         </div>
         <label className="block text-sm font-medium">

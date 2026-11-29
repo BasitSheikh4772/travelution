@@ -26,7 +26,8 @@ export async function AdminShell({ children }: { children: React.ReactNode }) {
       <aside className="bg-brand-deep text-white md:sticky md:top-0 md:h-dvh md:overflow-y-auto">
         <div className="flex items-center justify-between gap-3 px-5 py-5 md:block">
           <div>
-            <p className="font-display text-2xl">Travelution</p>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/brand/logo-light" alt="Travelution" className="h-12 w-auto max-w-[190px] object-contain object-left" />
             <p className="text-xs uppercase tracking-[0.2em] text-gold">Admin portal</p>
           </div>
           <a href="/" target="_blank" className="inline-flex items-center gap-1.5 text-xs text-white/70 hover:text-gold md:mt-4">

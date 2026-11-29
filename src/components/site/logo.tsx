@@ -7,7 +7,8 @@ const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 export function Logo({ variant = "color", className, priority }: { variant?: "color" | "light"; className?: string; priority?: boolean }) {
   return (
     <Image
-      src={variant === "light" ? `${BASE}/logo-light.png` : `${BASE}/logo.png`}
+      src={variant === "light" ? `${BASE}/brand/logo-light` : `${BASE}/brand/logo`}
+      unoptimized
       alt="Travelution — The Future of Travel"
       width={1752}
       height={764}
@@ -20,7 +21,8 @@ export function Logo({ variant = "color", className, priority }: { variant?: "co
 export function LogoMark({ variant = "color", className }: { variant?: "color" | "light"; className?: string }) {
   return (
     <Image
-      src={variant === "light" ? `${BASE}/mark-light.png` : `${BASE}/mark.png`}
+      src={variant === "light" ? `${BASE}/brand/mark-light` : `${BASE}/brand/mark`}
+      unoptimized
       alt=""
       width={589}
       height={421}

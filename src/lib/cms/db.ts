@@ -50,7 +50,7 @@ const SPECS = {
   services: { table: "services", positioned: true, orderBy: "position ASC", cols: [["id", "id", "s"], ["slug", "slug", "s"], ["title", "title", "s"], ["icon", "icon", "s"], ["summary", "summary", "s"], ["features", "features", "j"], ["href", "href", "s"], ["published", "published", "b"]] },
   visas: { table: "visa_guides", positioned: true, orderBy: "position ASC", cols: [["id", "id", "s"], ["country", "country", "s"], ["file", "file", "s"], ["published", "published", "b"]] },
   faqs: { table: "faqs", positioned: true, orderBy: "position ASC", cols: [["id", "id", "s"], ["question", "question", "s"], ["answer", "answer", "s"], ["published", "published", "b"]] },
-  leads: { table: "leads", positioned: false, orderBy: "created_at DESC, id DESC LIMIT 2000", cols: [["id", "id", "s"], ["createdAt", "created_at", "d"], ["topic", "topic", "s"], ["name", "name", "s"], ["email", "email", "s"], ["phone", "phone", "s"], ["message", "message", "s"], ["read", "is_read", "b"]] },
+  leads: { table: "leads", positioned: false, orderBy: "created_at DESC, id DESC LIMIT 2000", cols: [["id", "id", "s"], ["createdAt", "created_at", "d"], ["topic", "topic", "s"], ["name", "name", "s"], ["email", "email", "s"], ["phone", "phone", "s"], ["message", "message", "s"], ["read", "is_read", "b"], ["source", "source", "s"], ["details", "details", "j"]] },
 } satisfies Record<string, Spec>;
 type CollectionKey = keyof typeof SPECS;
 
@@ -83,6 +83,7 @@ const DDL = [
   `CREATE TABLE IF NOT EXISTS leads (
     id VARCHAR(40) PRIMARY KEY, created_at DATETIME(3) NOT NULL, topic VARCHAR(160) NOT NULL DEFAULT '', name VARCHAR(160) NOT NULL,
     email VARCHAR(200) NOT NULL, phone VARCHAR(80) NOT NULL DEFAULT '', message TEXT NOT NULL, is_read TINYINT(1) NOT NULL DEFAULT 0,
+    source VARCHAR(255) NOT NULL DEFAULT '', details LONGTEXT NULL,
     KEY idx_created (created_at))`,
 ];
 
@@ -127,6 +128,11 @@ async function setup() {
   try {
     await conn.query("SELECT GET_LOCK('tv_setup', 60)");
     for (const sql of DDL) await conn.query(`${sql} ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`);
+    // upgrade older databases: leads gained `source` and `details` columns
+    for (const [col, ddl] of [["source", "VARCHAR(255) NOT NULL DEFAULT ''"], ["details", "LONGTEXT NULL"]]) {
+      const [has] = await rows(conn, "SELECT COUNT(*) AS c FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'leads' AND column_name = ?", [col]);
+      if (!has.c) await conn.query(`ALTER TABLE leads ADD COLUMN ${col} ${ddl}`);
+    }
     const [seeded] = await rows(conn, "SELECT v FROM meta WHERE k='seeded'");
     if (!seeded) {
       const initial = await legacyOrDefaults();
@@ -258,7 +264,28 @@ async function persist(q: Q, before: Db, after: Db, keys: DbKey[]) {
 
 /* ───────────────────────────── public API ───────────────────────────── */
 
+/* ───────────── local file mode (DB_DRIVER=file) ─────────────
+ * For working without MySQL on a dev machine: everything is kept in DATA_DIR/dev-db.json.
+ * Remove DB_DRIVER from .env.local (and set DB_*) to use MySQL — e.g. on cPanel. */
+const FILE_MODE = () => process.env.DB_DRIVER === "file";
+const DEV_DB = () => path.join(DATA_DIR, "dev-db.json");
+let fileQueue: Promise<unknown> = Promise.resolve();
+
+async function fileRead(): Promise<Db> {
+  try {
+    return { ...emptyDb(), ...(JSON.parse(await fs.readFile(DEV_DB(), "utf8")) as Partial<Db>) };
+  } catch {
+    return legacyOrDefaults();
+  }
+}
+const pick = (full: Db, keys: DbKey[]): Db => {
+  const out = emptyDb();
+  for (const k of keys) (out[k] as unknown) = structuredClone(full[k]);
+  return out;
+};
+
 export async function readDb(keys: DbKey[] = NO_LEADS): Promise<Db> {
+  if (FILE_MODE()) return pick(await fileRead(), keys);
   await ready();
   return load(pool(), keys);
 }
@@ -268,6 +295,19 @@ export async function readDb(keys: DbKey[] = NO_LEADS): Promise<Db> {
  * admin edits queue instead of clobbering each other). Only `keys` are loaded and saved.
  */
 export async function mutateDb<T>(fn: (db: Db) => T | Promise<T>, keys: DbKey[] = NO_LEADS): Promise<T> {
+  if (FILE_MODE()) {
+    const run = fileQueue.then(async () => {
+      const full = await fileRead();
+      const working = pick(full, keys);
+      const out = await fn(working);
+      for (const k of keys) (full[k] as unknown) = working[k];
+      await fs.mkdir(DATA_DIR, { recursive: true });
+      await fs.writeFile(DEV_DB(), JSON.stringify(full, null, 2));
+      return out;
+    });
+    fileQueue = run.catch(() => {});
+    return run;
+  }
   await ready();
   const conn = await pool().getConnection();
   try {

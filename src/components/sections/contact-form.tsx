@@ -43,7 +43,7 @@ export function ContactForm({ whatsapp }: { whatsapp: string }) {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...data, topic: topics.find(([v]) => v === topic)?.[1] }),
+        body: JSON.stringify({ ...data, topic: topics.find(([v]) => v === topic)?.[1], source: window.location.pathname + window.location.search, details: params.get("trip") ? [{ label: "Tour package", value: params.get("trip") }] : [] }),
       });
       const json = (await res.json()) as { ok: boolean; message?: string };
       setState(json.ok ? { status: "sent" } : { status: "error", message: json.message });

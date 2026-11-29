@@ -162,6 +162,7 @@ export async function saveContent(groupId: string, fd: FormData) {
   if (!group) throw new Error("Unknown page");
   await mutateDb(async (db) => {
     for (const f of group.fields) {
+      if (f.type === "hidden" && !fd.has(f.key)) continue; // only saved by screens that render its editor
       const v = String(fd.get(f.key) ?? "").replace(/\r\n/g, "\n").trim();
       const old = db.content[f.key];
       if (v === "" || v === f.default) delete db.content[f.key];
@@ -185,6 +186,8 @@ export async function saveSettings(fd: FormData) {
       email: s("email"),
       address: s("address"),
       mapUrl: s("mapUrl"),
+      logo: s("logo"),
+      logoLight: s("logoLight"),
       socials: fd.getAll("social_platform").map((p, i) => ({
         id: `${String(p)}-${i}`,
         platform: String(p),
