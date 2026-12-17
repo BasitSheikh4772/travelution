@@ -1,6 +1,8 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
+import { FlagBackdrop } from "@/components/ui/flag-backdrop";
+import { flagUrl } from "@/lib/flags";
 import { ArrowLeft, ArrowRight, BookOpen, Check, Clock, Download, FileText, Info, Layers, Lightbulb, ListChecks, MapPin, MessageCircle, Search, Send, ShieldAlert, Wallet } from "lucide-react";
 import { Modal } from "@/components/ui/modal";
 import { EnquiryForm } from "@/components/sections/enquiry-form";
@@ -103,6 +105,26 @@ export function VisaExplorer({ countries: base, guides, whatsapp }: { countries:
   );
 }
 
+function FlagBadge({ name, className }: { name: string; className?: string }) {
+  const src = flagUrl(name);
+  if (!src) return <span aria-hidden className={cn("select-none font-display font-semibold leading-none text-white/[0.07]", className)}>{initials(name)}</span>;
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img aria-hidden src={src} alt="" loading="lazy" className={cn("rounded-lg object-cover shadow-[0_8px_24px_-8px_rgba(0,0,0,0.6)] ring-2 ring-white/25", className)} />;
+}
+
+/** Card header artwork: the flag fading into the maroon, plus a round flag badge. */
+function FlagScene({ name }: { name: string }) {
+  const big = flagUrl(name, 320);
+  if (!big) return <FlagBadge name={name} className="absolute -bottom-6 right-3 text-[6.5rem]" />;
+  const mask = "linear-gradient(to left, black 10%, transparent 95%)";
+  return (
+    <>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img aria-hidden src={big} alt="" loading="lazy" style={{ maskImage: mask, WebkitMaskImage: mask }} className="absolute inset-y-0 right-0 h-full w-3/5 object-cover opacity-45 saturate-125 transition duration-700 group-hover:scale-110 group-hover:opacity-60" />
+    </>
+  );
+}
+
 function factIcon(label: string) {
   const l = label.toLowerCase();
   if (/process|apply|submit|time|hours|issuance|weeks/.test(l)) return Clock;
@@ -148,7 +170,7 @@ function VisaModal({ country, onClose, whatsapp }: { country: VisaCountry | null
       title={`${c.name} visa requirements`}
       header={
         <div>
-          <span aria-hidden className="pointer-events-none absolute -bottom-10 right-0 select-none font-display text-[9rem] font-semibold leading-none text-white/[0.06]">{initials(c.name)}</span>
+          <FlagBackdrop name={c.name} className="-bottom-6 -right-8 -top-6 w-3/5" />
           <p className="relative inline-flex rounded-full border border-gold/40 bg-gold/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-gold">
             {view === "apply" ? "Apply with Travelution" : `${c.region} · Visa requirements`}
           </p>
@@ -362,7 +384,7 @@ function CountryCard({ name, blurb, region, country, href, onOpen }: { name: str
       <span className="relative block overflow-hidden bg-brand-deep px-6 pb-5 pt-6 text-white">
         <span aria-hidden className="absolute -right-8 -top-10 size-36 rounded-full bg-gold/30 blur-2xl transition-transform duration-700 group-hover:scale-125" />
         <span aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_at_100%_0%,rgba(107,26,35,0.9),transparent_65%)]" />
-        <span aria-hidden className="absolute -bottom-6 right-3 select-none font-display text-[6.5rem] font-semibold leading-none text-white/[0.07]">{initials(name)}</span>
+        <FlagScene name={name} />
         <span className="relative inline-flex rounded-full border border-gold/40 bg-gold/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-gold">{region}</span>
         <span className="relative mt-5 block font-display text-[1.7rem] font-medium leading-tight">{name}</span>
       </span>

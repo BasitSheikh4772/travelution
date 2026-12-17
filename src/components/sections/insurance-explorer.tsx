@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { ArrowRight, Check, Info, ListChecks, MessageCircle, ShieldCheck } from "lucide-react";
+import { FlagBackdrop } from "@/components/ui/flag-backdrop";
+import { flagUrl } from "@/lib/flags";
 import { Modal } from "@/components/ui/modal";
 import { EnquiryForm } from "@/components/sections/enquiry-form";
 import type { InsuranceRule } from "@/lib/visa-data";
@@ -49,7 +51,11 @@ export function InsuranceExplorer({ rules, whatsapp }: { rules: InsuranceRule[];
             <span className="relative block overflow-hidden bg-brand-deep px-6 pb-5 pt-6 text-white">
               <span aria-hidden className="absolute -right-8 -top-10 size-36 rounded-full bg-gold/30 blur-2xl transition-transform duration-700 group-hover:scale-125" />
               <span aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_at_100%_0%,rgba(107,26,35,0.9),transparent_65%)]" />
-              <ShieldCheck aria-hidden className="absolute -bottom-5 right-3 size-24 text-white/[0.07]" />
+              {flagUrl(r.destination) ? (
+                <FlagBackdrop name={r.destination} className="inset-y-0 right-0 h-full w-3/5 transition duration-700 group-hover:scale-110 group-hover:opacity-60" />
+              ) : (
+                <ShieldCheck aria-hidden className="absolute -bottom-5 right-3 size-24 text-white/[0.07]" />
+              )}
               <span className="relative inline-flex rounded-full border border-gold/40 bg-gold/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-gold">{r.headline}</span>
               <span className="relative mt-5 block font-display text-[1.6rem] font-medium leading-tight">{r.destination}</span>
             </span>
@@ -78,9 +84,11 @@ export function InsuranceExplorer({ rules, whatsapp }: { rules: InsuranceRule[];
         title={rule ? `${rule.destination} insurance requirement` : "Insurance quote request"}
         header={
           <div>
-            <span aria-hidden className="pointer-events-none absolute -bottom-10 right-0 select-none font-display text-[9rem] font-semibold leading-none text-white/[0.06]">
-              {rule ? initials(rule.destination) : "Q"}
-            </span>
+            {rule && flagUrl(rule.destination) ? (
+              <FlagBackdrop name={rule.destination} className="-bottom-6 -right-8 -top-6 w-3/5" />
+            ) : (
+              <span aria-hidden className="pointer-events-none absolute -bottom-10 right-0 select-none font-display text-[9rem] font-semibold leading-none text-white/[0.06]">{rule ? initials(rule.destination) : "Q"}</span>
+            )}
             <p className="relative inline-flex rounded-full border border-gold/40 bg-gold/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-gold">
               {rule ? "Travel insurance · Requirement" : "Travel insurance · Quote"}
             </p>
