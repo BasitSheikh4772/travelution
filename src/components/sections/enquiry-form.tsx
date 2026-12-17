@@ -7,11 +7,12 @@ import { cn } from "@/lib/utils";
 export type EnquiryField = {
   name: string;
   label: string;
-  type?: "text" | "email" | "tel" | "date" | "number" | "select" | "textarea" | "radio";
+  type?: "text" | "email" | "tel" | "date" | "number" | "select" | "textarea" | "radio" | "heading";
   options?: string[];
   required?: boolean;
   /** half-width on desktop */
   half?: boolean;
+  defaultValue?: string;
 };
 
 const input =
@@ -27,12 +28,15 @@ export function EnquiryForm({
   submitLabel,
   whatsapp,
   consent,
+  bare,
 }: {
   topic: string;
   fields: EnquiryField[];
   submitLabel: string;
   whatsapp: string;
   consent?: string;
+  /** no card chrome — for use inside a modal */
+  bare?: boolean;
 }) {
   const [state, setState] = useState<{ status: "idle" | "sending" | "sent" | "error"; message?: string }>({ status: "idle" });
 
@@ -59,7 +63,7 @@ export function EnquiryForm({
 
   if (state.status === "sent") {
     return (
-      <div className="flex min-h-80 flex-col items-center justify-center rounded-[2rem] border border-line bg-white p-10 text-center">
+      <div className={cn("flex min-h-80 flex-col items-center justify-center p-10 text-center", !bare && "rounded-[2rem] border border-line bg-white")}>
         <CheckCircle2 className="size-14 text-gold-dark" />
         <h3 className="mt-4 font-display text-3xl text-brand">Thank you — we’ve got it.</h3>
         <p className="mt-2 max-w-sm text-sm text-muted">One of our travel consultants will get back to you shortly.</p>
@@ -68,20 +72,30 @@ export function EnquiryForm({
   }
 
   return (
-    <form onSubmit={onSubmit} className="grid gap-5 rounded-[2rem] border border-line bg-white p-6 shadow-[0_30px_80px_-40px_rgba(70,13,19,0.45)] sm:grid-cols-2 sm:p-10">
-      {fields.map((f) => (
+    <form
+      onSubmit={onSubmit}
+      className={cn(
+        "grid gap-5 sm:grid-cols-2",
+        !bare && "rounded-[2rem] border border-line bg-white p-6 shadow-[0_30px_80px_-40px_rgba(70,13,19,0.45)] sm:p-10",
+      )}
+    >
+      {fields.map((f) => f.type === "heading" ? (
+        <p key={f.name} className="mt-2 flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-brand first:mt-0 sm:col-span-2">
+          <span aria-hidden className="h-px w-6 bg-gold" /> {f.label}
+        </p>
+      ) : (
         <div key={f.name} className={cn(!f.half && "sm:col-span-2")}>
           <label htmlFor={f.name} className="mb-2 block text-xs font-semibold uppercase tracking-[0.15em] text-gold-dark">
             {f.label}
             {f.required && " *"}
           </label>
           {f.type === "select" ? (
-            <select id={f.name} name={f.name} required={f.required} defaultValue="" className={input}>
+            <select id={f.name} name={f.name} required={f.required} defaultValue={f.defaultValue ?? ""} className={input}>
               <option value="" disabled>Select…</option>
               {f.options?.map((o) => <option key={o}>{o}</option>)}
             </select>
           ) : f.type === "textarea" ? (
-            <textarea id={f.name} name={f.name} required={f.required} rows={4} className={cn(input, "resize-none")} />
+            <textarea id={f.name} name={f.name} required={f.required} rows={4} defaultValue={f.defaultValue} className={cn(input, "resize-none")} />
           ) : f.type === "radio" ? (
             <div className="flex gap-6 py-2 text-sm">
               {f.options?.map((o) => (
@@ -91,7 +105,7 @@ export function EnquiryForm({
               ))}
             </div>
           ) : (
-            <input id={f.name} name={f.name} type={f.type ?? "text"} min={f.type === "number" ? 0 : undefined} required={f.required} className={input} />
+            <input id={f.name} name={f.name} type={f.type ?? "text"} min={f.type === "number" ? 0 : undefined} required={f.required} defaultValue={f.defaultValue} className={input} />
           )}
         </div>
       ))}

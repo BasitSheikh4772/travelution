@@ -4,15 +4,24 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Menu, Phone, X } from "lucide-react";
+import { ChevronDown, FileCheck2, Menu, Phone, ShieldCheck, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Logo } from "./logo";
 
-const links = [
+type NavLink = { href: string; label: string; children?: { href: string; label: string }[] };
+
+const links: NavLink[] = [
   { href: "/", label: "Home" },
   { href: "/tour-packages", label: "Tour Packages" },
   { href: "/destinations", label: "Destinations" },
-  { href: "/services", label: "Services" },
+  {
+    href: "/services",
+    label: "Services",
+    children: [
+      { href: "/visas", label: "Visas" },
+      { href: "/insurance", label: "Insurance" },
+    ],
+  },
   { href: "/about-us", label: "About" },
   { href: "/reviews", label: "Reviews" },
   { href: "/hajj-registration-2027", label: "Hajj 2027" },
@@ -55,18 +64,20 @@ export function Navbar() {
 
         <ul className="hidden items-center gap-0.5 lg:flex">
           {links.map((l) => {
-            const active = l.href === "/" ? path === "/" : path === l.href || path.startsWith(`${l.href}/`);
+            const hrefs = [l.href, ...(l.children?.map((c) => c.href) ?? [])];
+            const active = l.href === "/" ? path === "/" : hrefs.some((h) => path === h || path.startsWith(`${h}/`));
             return (
-              <li key={l.href} className="relative">
+              <li key={l.href} className="group/nav relative">
                 <Link
                   href={l.href}
                   className={cn(
-                    "relative z-10 block rounded-full px-3 py-2 text-[13px] font-medium transition-colors",
+                    "relative z-10 flex items-center gap-1 rounded-full px-3 py-2 text-[13px] font-medium transition-colors",
                     onDark ? "text-white/85 hover:text-white" : "text-foreground/70 hover:text-brand",
                     active && (onDark ? "text-white" : "text-brand"),
                   )}
                 >
                   {l.label}
+                  {l.children && <ChevronDown className="size-3.5 transition-transform group-hover/nav:rotate-180 group-focus-within/nav:rotate-180" />}
                 </Link>
                 {active && (
                   <motion.span
@@ -74,6 +85,25 @@ export function Navbar() {
                     className={cn("absolute inset-0 rounded-full", onDark ? "bg-white/15" : "bg-brand/8")}
                     transition={{ type: "spring", stiffness: 380, damping: 30 }}
                   />
+                )}
+                {l.children && (
+                  <div className="invisible absolute left-1/2 top-full z-20 w-48 -translate-x-1/2 pt-3 opacity-0 transition duration-200 group-hover/nav:visible group-hover/nav:opacity-100 group-focus-within/nav:visible group-focus-within/nav:opacity-100">
+                    <ul className="overflow-hidden rounded-2xl border border-line bg-white p-1.5 shadow-[0_20px_50px_-20px_rgba(70,13,19,0.45)]">
+                      {l.children.map((c) => (
+                        <li key={c.href}>
+                          <Link
+                            href={c.href}
+                            className={cn(
+                              "block rounded-xl px-4 py-2.5 text-sm font-medium transition-colors hover:bg-brand hover:text-white",
+                              path === c.href || path.startsWith(`${c.href}/`) ? "bg-brand/8 text-brand" : "text-foreground/80",
+                            )}
+                          >
+                            {c.label}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 )}
               </li>
             );
@@ -107,9 +137,35 @@ export function Navbar() {
             className="absolute inset-x-4 top-20 rounded-3xl border border-line bg-white/95 p-3 shadow-2xl backdrop-blur-xl lg:hidden"
           >
             {links.map((l) => (
-              <Link key={l.href} href={l.href} onClick={() => setOpen(false)} className="block rounded-2xl px-4 py-3 text-lg font-medium text-brand hover:bg-brand/5">
-                {l.label}
-              </Link>
+              <div key={l.href}>
+                <Link href={l.href} onClick={() => setOpen(false)} className="block rounded-2xl px-4 py-3 text-lg font-medium text-brand hover:bg-brand/5">
+                  {l.label}
+                </Link>
+                {l.children && (
+                  <div className="mx-2 mb-2 mt-1 grid grid-cols-2 gap-2">
+                    {l.children.map((c) => {
+                      const on = path === c.href || path.startsWith(`${c.href}/`);
+                      const Icon = c.href === "/visas" ? FileCheck2 : ShieldCheck;
+                      return (
+                        <Link
+                          key={c.href}
+                          href={c.href}
+                          onClick={() => setOpen(false)}
+                          className={cn(
+                            "flex items-center gap-2.5 rounded-2xl border px-3 py-3 text-sm font-semibold transition",
+                            on ? "border-brand bg-brand text-white" : "border-line bg-brand/[0.04] text-brand hover:border-brand/40",
+                          )}
+                        >
+                          <span className={cn("grid size-8 shrink-0 place-items-center rounded-xl", on ? "bg-white/15 text-gold" : "bg-brand text-gold")}>
+                            <Icon className="size-4" />
+                          </span>
+                          {c.label}
+                        </Link>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
             ))}
             <Link href="/contact?topic=quote" onClick={() => setOpen(false)} className="mt-2 block rounded-2xl bg-brand px-4 py-3 text-center font-semibold text-white">
               Request a quote

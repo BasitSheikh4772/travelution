@@ -144,3 +144,13 @@ body {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
 }
+
+/* first-load intro: hides itself even if JavaScript is late or fails (mobile) */
+.preloader {
+  animation: preloader-out 0.9s cubic-bezier(0.76, 0, 0.24, 1) 1.9s forwards;
+}
+@keyframes preloader-out {
+  from { clip-path: circle(150% at 50% 50%); visibility: visible; }
+  99% { visibility: visible; }
+  to { clip-path: circle(0% at 50% 50%); visibility: hidden; }
+}
